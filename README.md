@@ -34,6 +34,3 @@ aws cloudformation delete-stack --region us-east-1 --stack-name r53lab-use1
 aws cloudformation delete-stack --region us-west-2 --stack-name r53lab-usw2
 ```
 
-## Phần có hỗ trợ của AI
-
-Claude (Anthropic) hỗ trợ viết `infra/region.yaml` và README này. Sơ đồ kiến trúc do sinh viên tự vẽ.
