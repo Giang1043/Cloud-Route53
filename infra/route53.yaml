@@ -1,0 +1,74 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Route 53 - 2 health check va 4 bo ban ghi (failover, weighted, latency, geo) tro toi ALB cua 2 region.
+
+Parameters:
+  HostedZoneId:
+    Type: AWS::Route53::HostedZone::Id
+    Description: Ma hosted zone, khong co tien to /hostedzone/
+  ZoneName:
+    Type: String
+    Default: router53-22110132.com
+  AlbUse1:
+    Type: String
+    Description: DNS cua ALB us-east-1 (output AlbDns cua stack r53lab-use1)
+  AlbUsw2:
+    Type: String
+    Description: DNS cua ALB us-west-2 (output AlbDns cua stack r53lab-usw2)
+
+Resources:
+  # Route 53 goi /health moi 30 giay tu nhieu noi; loi 3 lan lien tiep thi coi la unhealthy
+  HcUse1:
+    Type: AWS::Route53::HealthCheck
+    Properties:
+      HealthCheckConfig:
+        Type: HTTP
+        FullyQualifiedDomainName: !Ref AlbUse1
+        Port: 80
+        ResourcePath: /health
+        RequestInterval: 30
+        FailureThreshold: 3
+      HealthCheckTags:
+        - { Key: Name, Value: hc-use1 }
+        - { Key: Project, Value: Route53Lab }
+        - { Key: Owner, Value: "22110132" }
+
+  HcUsw2:
+    Type: AWS::Route53::HealthCheck
+    Properties:
+      HealthCheckConfig:
+        Type: HTTP
+        FullyQualifiedDomainName: !Ref AlbUsw2
+        Port: 80
+        ResourcePath: /health
+        RequestInterval: 30
+        FailureThreshold: 3
+      HealthCheckTags:
+        - { Key: Name, Value: hc-usw2 }
+        - { Key: Project, Value: Route53Lab }
+        - { Key: Owner, Value: "22110132" }
+
+  # CNAME (khong dung Alias) de tu dat TTL 60 va de dig in ra ten ALB co chua region
+  Records:
+    Type: AWS::Route53::RecordSetGroup
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      RecordSets:
+        - { Name: !Sub "failover.${ZoneName}", Type: CNAME, TTL: "60", ResourceRecords: [!Ref AlbUse1], SetIdentifier: use1, Failover: PRIMARY, HealthCheckId: !Ref HcUse1 }
+        - { Name: !Sub "failover.${ZoneName}", Type: CNAME, TTL: "60", ResourceRecords: [!Ref AlbUsw2], SetIdentifier: usw2, Failover: SECONDARY, HealthCheckId: !Ref HcUsw2 }
+
+        - { Name: !Sub "weighted.${ZoneName}", Type: CNAME, TTL: "60", ResourceRecords: [!Ref AlbUse1], SetIdentifier: use1, Weight: 70, HealthCheckId: !Ref HcUse1 }
+        - { Name: !Sub "weighted.${ZoneName}", Type: CNAME, TTL: "60", ResourceRecords: [!Ref AlbUsw2], SetIdentifier: usw2, Weight: 30, HealthCheckId: !Ref HcUsw2 }
+
+        - { Name: !Sub "latency.${ZoneName}", Type: CNAME, TTL: "60", ResourceRecords: [!Ref AlbUse1], SetIdentifier: use1, Region: us-east-1, HealthCheckId: !Ref HcUse1 }
+        - { Name: !Sub "latency.${ZoneName}", Type: CNAME, TTL: "60", ResourceRecords: [!Ref AlbUsw2], SetIdentifier: usw2, Region: us-west-2, HealthCheckId: !Ref HcUsw2 }
+
+        # Default (*) bat moi noi khong khop US/VN; thieu no thi cac noi khac nhan cau tra loi rong
+        - { Name: !Sub "geo.${ZoneName}", Type: CNAME, TTL: "60", ResourceRecords: [!Ref AlbUse1], SetIdentifier: us, GeoLocation: { CountryCode: US }, HealthCheckId: !Ref HcUse1 }
+        - { Name: !Sub "geo.${ZoneName}", Type: CNAME, TTL: "60", ResourceRecords: [!Ref AlbUsw2], SetIdentifier: vn, GeoLocation: { CountryCode: VN }, HealthCheckId: !Ref HcUsw2 }
+        - { Name: !Sub "geo.${ZoneName}", Type: CNAME, TTL: "60", ResourceRecords: [!Ref AlbUse1], SetIdentifier: default, GeoLocation: { CountryCode: "*" }, HealthCheckId: !Ref HcUse1 }
+
+Outputs:
+  HcUse1Id:
+    Value: !Ref HcUse1
+  HcUsw2Id:
+    Value: !Ref HcUsw2
