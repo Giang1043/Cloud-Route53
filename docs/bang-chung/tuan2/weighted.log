@@ -1,0 +1,33 @@
+# 2026-12-19 07:35:18 UTC | name server ns-738.awsdns-28.net | weighted.router53-22110132.com, 100 truy van, trong so 70 (us-east-1) / 30 (us-west-2)
+     69 us-east-1
+     31 us-west-2
+
+# Mot truy van day du:
+
+; <<>> DiG 9.18.50 <<>> @ns-738.awsdns-28.net weighted.router53-22110132.com
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 11267
+;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 4, ADDITIONAL: 1
+;; WARNING: recursion requested but not available
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 4096
+;; QUESTION SECTION:
+;weighted.router53-22110132.com.	IN	A
+
+;; ANSWER SECTION:
+weighted.router53-22110132.com.	60 IN	CNAME	r53lab-usw2-alb-223538157.us-west-2.elb.amazonaws.com.
+
+;; AUTHORITY SECTION:
+router53-22110132.com.	172800	IN	NS	ns-1400.awsdns-47.org.
+router53-22110132.com.	172800	IN	NS	ns-1604.awsdns-08.co.uk.
+router53-22110132.com.	172800	IN	NS	ns-21.awsdns-02.com.
+router53-22110132.com.	172800	IN	NS	ns-738.awsdns-28.net.
+
+;; Query time: 9 msec
+;; SERVER: 205.251.194.226#53(ns-738.awsdns-28.net) (UDP)
+;; WHEN: Sat Dec 19 07:35:21 UTC 2026
+;; MSG SIZE  rcvd: 259
+
