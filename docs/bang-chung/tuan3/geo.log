@@ -1,0 +1,37 @@
+# 2026-12-25 18:39:47 UTC | name server ns-738.awsdns-28.net | geo.router53-22110132.com
+IP-gia-lap    Vi-tri          Route53-tra-ve
+3.80.0.0      AWS-us-east-1   us-east-1
+35.160.0.0    AWS-us-west-2   us-east-1
+203.162.4.0   Viet-Nam        us-west-2
+88.198.0.0    Duc             us-east-1
+
+# Mot truy van day du (IP Viet Nam):
+
+; <<>> DiG 9.18.50 <<>> +subnet=203.162.4.0/24 @ns-738.awsdns-28.net geo.router53-22110132.com
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 42765
+;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 4, ADDITIONAL: 1
+;; WARNING: recursion requested but not available
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+; CLIENT-SUBNET: 203.162.4.0/24/24
+;; QUESTION SECTION:
+;geo.router53-22110132.com.	IN	A
+
+;; ANSWER SECTION:
+geo.router53-22110132.com. 60	IN	CNAME	r53lab-usw2-alb-159728215.us-west-2.elb.amazonaws.com.
+
+;; AUTHORITY SECTION:
+router53-22110132.com.	172800	IN	NS	ns-1400.awsdns-47.org.
+router53-22110132.com.	172800	IN	NS	ns-1604.awsdns-08.co.uk.
+router53-22110132.com.	172800	IN	NS	ns-21.awsdns-02.com.
+router53-22110132.com.	172800	IN	NS	ns-738.awsdns-28.net.
+
+;; Query time: 10 msec
+;; SERVER: 205.251.194.226#53(ns-738.awsdns-28.net) (UDP)
+;; WHEN: Fri Dec 25 18:39:47 UTC 2026
+;; MSG SIZE  rcvd: 265
+
