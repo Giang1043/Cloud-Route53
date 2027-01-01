@@ -1,5 +1,5 @@
 AWSTemplateFormatVersion: "2010-09-09"
-Description: Route 53 - 2 health check va 4 bo ban ghi (failover, weighted, latency, geo) tro toi ALB cua 2 region.
+Description: Route 53 - 2 health check, 4 bo ban ghi (failover, weighted, latency, geo) tro toi ALB cua 2 region, canh bao email khi us-east-1 loi.
 
 Parameters:
   HostedZoneId:
@@ -14,9 +14,21 @@ Parameters:
   AlbUsw2:
     Type: String
     Description: DNS cua ALB us-west-2 (output AlbDns cua stack r53lab-usw2)
+  HcInterval:
+    Type: Number
+    Default: 30
+    AllowedValues: [10, 30]
+    Description: Chu ky health check (giay). Doi gia tri thi CloudFormation tao health check moi thay the
+  AlertEmail:
+    Type: String
+    Default: ""
+    Description: Email nhan canh bao. De trong thi khong tao SNS topic va alarm
+
+Conditions:
+  HasEmail: !Not [!Equals [!Ref AlertEmail, ""]]
 
 Resources:
-  # Route 53 goi /health moi 30 giay tu nhieu noi; loi 3 lan lien tiep thi coi la unhealthy
+  # Route 53 goi /health moi HcInterval giay tu nhieu noi; loi 3 lan lien tiep thi coi la unhealthy
   HcUse1:
     Type: AWS::Route53::HealthCheck
     Properties:
@@ -25,7 +37,7 @@ Resources:
         FullyQualifiedDomainName: !Ref AlbUse1
         Port: 80
         ResourcePath: /health
-        RequestInterval: 30
+        RequestInterval: !Ref HcInterval
         FailureThreshold: 3
       HealthCheckTags:
         - { Key: Name, Value: hc-use1 }
@@ -40,7 +52,7 @@ Resources:
         FullyQualifiedDomainName: !Ref AlbUsw2
         Port: 80
         ResourcePath: /health
-        RequestInterval: 30
+        RequestInterval: !Ref HcInterval
         FailureThreshold: 3
       HealthCheckTags:
         - { Key: Name, Value: hc-usw2 }
@@ -67,8 +79,47 @@ Resources:
         - { Name: !Sub "geo.${ZoneName}", Type: CNAME, TTL: "60", ResourceRecords: [!Ref AlbUsw2], SetIdentifier: vn, GeoLocation: { CountryCode: VN }, HealthCheckId: !Ref HcUsw2 }
         - { Name: !Sub "geo.${ZoneName}", Type: CNAME, TTL: "60", ResourceRecords: [!Ref AlbUse1], SetIdentifier: default, GeoLocation: { CountryCode: "*" }, HealthCheckId: !Ref HcUse1 }
 
+  # Email chi nam trong tham so cua stack tren AWS, khong nam trong repo. AWS gui thu xac nhan, phai bam Confirm moi nhan canh bao
+  AlertTopic:
+    Type: AWS::SNS::Topic
+    Condition: HasEmail
+    Properties:
+      TopicName: r53lab-canh-bao
+      Subscription:
+        - { Protocol: email, Endpoint: !Ref AlertEmail }
+      Tags:
+        - { Key: Project, Value: Route53Lab }
+        - { Key: Owner, Value: "22110132" }
+
+  # Metric HealthCheckStatus (1 = khoe, 0 = loi) chi co o us-east-1, nen stack nay phai chay o us-east-1
+  AlarmUse1:
+    Type: AWS::CloudWatch::Alarm
+    Condition: HasEmail
+    Properties:
+      AlarmName: r53lab-hc-use1
+      AlarmDescription: Health check ALB us-east-1 loi, failover da chuyen sang us-west-2
+      Namespace: AWS/Route53
+      MetricName: HealthCheckStatus
+      Dimensions:
+        - { Name: HealthCheckId, Value: !Ref HcUse1 }
+      Statistic: Minimum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: LessThanThreshold
+      # Khong co so lieu cung coi la loi
+      TreatMissingData: breaching
+      AlarmActions: [!Ref AlertTopic]
+      OKActions: [!Ref AlertTopic]
+      Tags:
+        - { Key: Project, Value: Route53Lab }
+        - { Key: Owner, Value: "22110132" }
+
 Outputs:
   HcUse1Id:
     Value: !Ref HcUse1
   HcUsw2Id:
     Value: !Ref HcUsw2
+  AlertTopicArn:
+    Condition: HasEmail
+    Value: !Ref AlertTopic
