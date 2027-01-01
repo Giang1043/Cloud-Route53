@@ -1,6 +1,6 @@
 #!/bin/bash
 # Kiem chung Weighted, Latency, Geolocation bang cach hoi thang name server cua Route 53.
-# Chay: bash scripts/kiem-thu-policy.sh   -> log trong docs/bang-chung/tuan2/
+# Chay: TUAN=tuan4 bash scripts/kiem-thu-policy.sh   -> log trong docs/bang-chung/tuan4/ (mac dinh tuan2)
 set -eu
 source scripts/common.sh
 
