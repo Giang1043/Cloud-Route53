@@ -103,6 +103,8 @@ Resources:
         KeyName: !Ref KeyName
         IamInstanceProfile: { Name: LabInstanceProfile }
         SecurityGroupIds: [!Ref WebSecurityGroup]
+        # Bat buoc IMDSv2, khong phu thuoc mac dinh cua AMI
+        MetadataOptions: { HttpTokens: required }
         UserData:
           Fn::Base64: |
             #!/bin/bash
